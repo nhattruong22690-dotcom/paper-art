@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@layer base {
+  body {
+    @apply bg-paper-ivory text-ink-charcoal antialiased selection:bg-accent-mint selection:text-ink-charcoal;
+  }
+  
+  *:focus-visible {
+    @apply outline-none ring-2 ring-accent-mint/50 ring-offset-2 ring-offset-paper-ivory;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-paper-ivory;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-paper-ash rounded-full hover:bg-accent-lavender transition-colors;
+}
