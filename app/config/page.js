@@ -25,7 +25,7 @@ export default function ConfigPage() {
 
   const handleSimulate = () => {
     if (!selectedProduct) return;
-    const plan = generateMaterialIssuePlan(selectedProduct, { inventory, bom }, targetQty);
+    const plan = generateMaterialIssuePlan(selectedProduct, { inventory, bom, materials }, targetQty);
     setSimulation(plan);
   };
 
@@ -119,7 +119,7 @@ export default function ConfigPage() {
                     <div key={idx} className="flex justify-between items-center p-4 bg-paper-ivory/30 rounded-paper border border-paper-ash/20">
                       <span className="font-bold text-ink-slate">{req.material}</span>
                       <span className="bg-white px-3 py-1 rounded-full text-sm font-black text-ink-charcoal border border-paper-ash/30">
-                        {req.quantity} {inventory.find(i => i.name === req.material)?.unit || 'Tấm'}
+                        {req.quantity} {materials.find(m => m.name === req.material)?.unit || 'Tấm'}
                       </span>
                     </div>
                   ))}
@@ -154,7 +154,7 @@ export default function ConfigPage() {
                   <div className="space-y-8">
                     {simulation.map((item, idx) => {
                       const totalAllocated = item.allocations.reduce((sum, a) => sum + a.quantity, 0);
-                      const unit = item.allocations[0]?.unit || 'Tấm';
+                      const unit = item.unit;
                       const isShort = item.shortage > 0;
 
                       return (

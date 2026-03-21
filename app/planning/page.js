@@ -2,10 +2,13 @@
 import { useState } from 'react';
 import { useHydratedStore } from '../../lib/store';
 import { generateMaterialIssuePlan } from '../../lib/inventory-logic';
+import { exportPlanToExcel } from '../../lib/export-excel';
+import { useStore } from '../../lib/store';
 
 export default function PlanningPage() {
   const inventory = useHydratedStore((state) => state.inventory) || [];
   const bom = useHydratedStore((state) => state.bom) || {};
+  const materials = useHydratedStore((state) => state.materials) || [];
   
   const [selectedProduct, setSelectedProduct] = useState('');
   const [targetQty, setTargetQty] = useState(1);
@@ -13,7 +16,14 @@ export default function PlanningPage() {
 
   const handleCalculate = () => {
     if (!selectedProduct) return alert('Vui lòng chọn mẫu thiệp!');
-    setPlan(generateMaterialIssuePlan(selectedProduct, { inventory, bom }, targetQty));
+    const qty = parseInt(targetQty);
+    if (!qty || qty <= 0) return alert('Vui lòng nhập số lượng hợp lệ (lớn hơn 0)!');
+    setPlan(generateMaterialIssuePlan(selectedProduct, { inventory, bom, materials }, qty));
+  };
+
+  const handleExport = () => {
+    if (!plan || plan.length === 0) return alert('Vui lòng tính toán trước khi xuất bản!');
+    exportPlanToExcel(selectedProduct, targetQty, plan);
   };
 
   return (
@@ -49,7 +59,7 @@ export default function PlanningPage() {
                 min="1"
                 className="w-full p-4 rounded-paper border border-paper-ash bg-paper-ivory text-ink-charcoal font-bold focus:ring-2 focus:ring-accent-mint outline-none"
                 value={targetQty}
-                onChange={(e) => setTargetQty(parseInt(e.target.value) || 1)}
+                onChange={(e) => setTargetQty(e.target.value === '' ? '' : parseInt(e.target.value))}
               />
             </div>
             <button 
@@ -63,9 +73,18 @@ export default function PlanningPage() {
 
         {plan ? (
           <div className="mt-12 p-10 border-2 border-dashed border-paper-ash rounded-paper bg-paper-ivory/30 animate-in slide-in-from-bottom-4 duration-500">
-             <div className="flex flex-col items-center mb-12">
-                <h3 className="font-black text-ink-slate text-xs uppercase tracking-[0.5em] mb-2">PHIẾU YÊU CẦU XUẤT VẬT TƯ CHUẨN</h3>
-                <div className="h-0.5 w-20 bg-paper-ash"></div>
+             <div className="flex justify-between items-center mb-12">
+                <div className="flex flex-col flex-1">
+                   <h3 className="font-black text-ink-slate text-xs uppercase tracking-[0.5em] mb-2">PHIẾU YÊU CẦU XUẤT VẬT TƯ CHUẨN</h3>
+                   <div className="h-0.5 w-20 bg-paper-ash"></div>
+                </div>
+                <button 
+                  onClick={handleExport}
+                  className="flex items-center gap-2 px-6 py-3 rounded-paper bg-ink-slate text-white text-[10px] font-black uppercase tracking-widest shadow-paper-md hover:bg-black transition-all active:scale-95"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  XUẤT BIÊN BẢN (EXCEL)
+                </button>
              </div>
 
              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -95,7 +114,7 @@ export default function PlanningPage() {
                      {isShort && (
                        <div className="pt-4 border-t border-accent-coral/20 flex justify-between items-center">
                          <span className="text-[10px] font-black text-accent-coral uppercase">⚠️ Cần nhập thêm:</span>
-                         <span className="font-black text-accent-coral">{item.shortage} {(item.allocations[0] || {}).unit || 'Tấm'}</span>
+                         <span className="font-black text-accent-coral">{item.shortage} {item.unit}</span>
                        </div>
                      )}
                    </div>

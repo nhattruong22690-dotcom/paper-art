@@ -63,14 +63,19 @@ export default function BOMForm({ initialData, materials, onSubmit, onClose }) {
                   <option key={m.id} value={m.name}>{m.name} ({m.unit})</option>
                 ))}
               </select>
-              <input 
-                type="number" 
-                min="0.001" 
-                step="0.001"
-                className="w-24 p-3 rounded-paper border border-paper-ash bg-white text-sm font-bold outline-none focus:ring-1 focus:ring-accent-mint"
-                value={item.quantity}
-                onChange={(e) => updateMaterial(idx, 'quantity', parseFloat(e.target.value) || 0)}
-              />
+              <div className="relative">
+                <input 
+                  type="number" 
+                  min="0.001" 
+                  step="0.001"
+                  className="w-32 p-3 rounded-paper border border-paper-ash bg-white text-sm font-bold outline-none focus:ring-1 focus:ring-accent-mint pr-12"
+                  value={item.quantity}
+                  onChange={(e) => updateMaterial(idx, 'quantity', parseFloat(e.target.value) || 0)}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[9px] font-black opacity-30 uppercase">
+                  {materials.find(m => m.name === item.material)?.unit || '...'}
+                </span>
+              </div>
               <button 
                 type="button"
                 onClick={() => removeMaterial(idx)}
